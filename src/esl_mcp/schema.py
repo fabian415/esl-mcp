@@ -79,6 +79,18 @@ class BlobStore:
                 n += 1
         return out, n
 
+    def add(self, data_uri: str) -> str:
+        """Keep a data URI (e.g. a picture load_image read from a file) and return its token."""
+        key = "blob:" + hashlib.sha1(data_uri.encode("utf-8")).hexdigest()[:12]
+        self._blobs[key] = data_uri
+        return key
+
+    def resolve(self, value: str) -> str | None:
+        """A 'blob:' token -> its data URI (other values unchanged); None for an unknown token."""
+        if isinstance(value, str) and value.startswith("blob:"):
+            return self._blobs.get(value)
+        return value
+
     def expand(self, content: dict) -> tuple[dict, list[str]]:
         out = copy.deepcopy(content)
         missing = []

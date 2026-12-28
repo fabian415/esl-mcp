@@ -85,6 +85,7 @@ class FontStore:
         self._dir = os.path.join(cache_dir, "fonts") if cache_dir else ""
         self._paths: dict[str, str | None] = {}
         self._faces: dict[tuple[str, int], ImageFont.FreeTypeFont] = {}
+        self._cmaps: dict[str, set[int] | None] = {}
         self._lock = asyncio.Lock()
 
     async def known_names(self) -> list[str]:
@@ -118,6 +119,46 @@ class FontStore:
                         continue
                 self._paths[name] = path
             return {n: self._paths.get(n) for n in names}
+
+    def adopt(self, name: str, meta: dict, data: bytes) -> None:
+        """A font just installed on the server: keep its file under the name ensure() would use."""
+        if not self._dir:
+            self._paths.pop(name, None)
+            return
+        filename = re.sub(r"[^\w.\-]", "_", meta.get("filename") or f"font{meta.get('fid')}")
+        path = os.path.join(self._dir, f"{meta.get('fid')}_{filename}")
+        os.makedirs(self._dir, exist_ok=True)
+        with open(path + ".part", "wb") as fh:
+            fh.write(data)
+        os.replace(path + ".part", path)
+        self._paths[name] = path
+
+    def forget(self, name: str) -> None:
+        """A font deleted on the server: drop its cached file, so measuring falls back like the server."""
+        path = self._paths.pop(name, None)
+        self._cmaps.pop(path, None)
+        for key in [k for k in self._faces if k[0] == path]:
+            del self._faces[key]
+        if path and os.path.exists(path):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
+    def cmap(self, name: str) -> set[int] | None:
+        """Code points a font passed to ensure() has (None if its file is unavailable)."""
+        path = self._paths.get(name)
+        if not path:
+            return None
+        if path not in self._cmaps:
+            try:
+                from fontTools.ttLib import TTFont
+                with TTFont(path, lazy=True) as f:   # closes the file: Windows locks open files
+                    self._cmaps[path] = set(f.getBestCmap() or {})
+            except Exception as ex:  # noqa: BLE001 - a check, not a failure
+                log.warning("cannot read the character map of %s: %s", path, ex)
+                self._cmaps[path] = None
+        return self._cmaps[path]
 
     def face(self, name: str, size: int) -> ImageFont.FreeTypeFont | None:
         """Pillow font for a name already passed to ensure(); falls back to the default font."""

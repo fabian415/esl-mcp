@@ -1,0 +1,56 @@
+{
+ "panel_type": "EPD-304",
+ "item_group": "Grocery",
+ "layout": {
+  "column": [
+   {
+    "text": "{{Name}}",
+    "role": "title",
+    "max_lines": 2
+   },
+   {
+    "text": "{{Spec}}",
+    "role": "caption",
+    "max_lines": 2
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "spacer": true
+       },
+       {
+        "text": "{{UnitPrice}}",
+        "role": "caption"
+       },
+       {
+        "barcode": "{{Barcode}}",
+        "type": "ean13"
+       }
+      ],
+      "width": "auto",
+      "gap": 2
+     },
+     {
+      "column": [
+       {
+        "text": "${{Price}}",
+        "role": "hero",
+        "align": "right",
+        "color": "accent"
+       },
+       {
+        "text": "/ {{Unit}}",
+        "role": "caption",
+        "align": "right"
+       }
+      ],
+      "gap": 0
+     }
+    ],
+    "height": "fill"
+   }
+  ]
+ }
+}

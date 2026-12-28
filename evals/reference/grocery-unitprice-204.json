@@ -1,0 +1,27 @@
+{
+ "panel_type": "EPM-204",
+ "item_group": "Grocery",
+ "layout": {
+  "column": [
+   {
+    "text": "{{Name}}",
+    "role": "subtitle",
+    "max_lines": 2
+   },
+   {
+    "text": "${{Price}}",
+    "role": "hero",
+    "align": "right",
+    "color": "accent",
+    "height": "fill"
+   },
+   {
+    "line": true
+   },
+   {
+    "text": "單位價格 {{UnitPrice}}",
+    "role": "caption"
+   }
+  ]
+ }
+}

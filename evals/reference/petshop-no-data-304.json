@@ -1,0 +1,121 @@
+{
+ "panel_type": "EPD-304",
+ "item_group": "PetShop-Sample",
+ "upload": {
+  "items": [
+   {
+    "Code": "PET-001",
+    "Name": "皇家 室內成貓配方飼料",
+    "Pet": "貓",
+    "Spec": "2kg",
+    "Price": "890",
+    "Barcode": "471234500001"
+   },
+   {
+    "Code": "PET-002",
+    "Name": "渴望 無穀六種魚全犬種配方",
+    "Pet": "犬",
+    "Spec": "11.4kg",
+    "Price": "4280",
+    "Barcode": "471234500002"
+   },
+   {
+    "Code": "PET-003",
+    "Name": "雞肉條",
+    "Pet": "犬",
+    "Spec": "100g",
+    "Price": "79",
+    "Barcode": "471234500003"
+   },
+   {
+    "Code": "PET-004",
+    "Name": "CIAO 啾嚕肉泥 鮪魚+干貝 20入",
+    "Pet": "貓",
+    "Spec": "14g×20",
+    "Price": "299",
+    "Barcode": "471234500004"
+   },
+   {
+    "Code": "PET-005",
+    "Name": "逗貓棒 羽毛款",
+    "Pet": "貓",
+    "Spec": "1入",
+    "Price": "59",
+    "Barcode": "471234500005"
+   },
+   {
+    "Code": "PET-006",
+    "Name": "Kong 經典益智抗咬漏食玩具 L",
+    "Pet": "犬",
+    "Spec": "1入",
+    "Price": "520",
+    "Barcode": "471234500006"
+   },
+   {
+    "Code": "PET-007",
+    "Name": "凍乾鮭魚丁",
+    "Pet": "犬貓",
+    "Spec": "50g",
+    "Price": "189",
+    "Barcode": "471234500007"
+   },
+   {
+    "Code": "PET-008",
+    "Name": "礦砂 無香 低粉塵 凝結貓砂",
+    "Pet": "貓",
+    "Spec": "10L",
+    "Price": "349",
+    "Barcode": "471234500008"
+   }
+  ],
+  "code_field": "Code",
+  "fix_check_digits": [
+   "Barcode"
+  ]
+ },
+ "layout": {
+  "column": [
+   {
+    "row": [
+     {
+      "text": "適用 {{Pet}}",
+      "role": "label"
+     },
+     {
+      "text": "{{Spec}}",
+      "role": "caption",
+      "align": "right"
+     }
+    ]
+   },
+   {
+    "text": "{{Name}}",
+    "role": "title",
+    "max_lines": 2
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "spacer": true
+       },
+       {
+        "barcode": "{{Barcode}}",
+        "type": "ean13"
+       }
+      ],
+      "width": "auto"
+     },
+     {
+      "text": "${{Price}}",
+      "role": "hero",
+      "align": "right",
+      "color": "accent"
+     }
+    ],
+    "height": "fill"
+   }
+  ]
+ }
+}

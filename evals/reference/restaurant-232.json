@@ -1,0 +1,33 @@
+{
+ "panel_type": "EPD-232",
+ "item_group": "Restaurant",
+ "layout": {
+  "column": [
+   {
+    "text": "{{Dish}}",
+    "role": "title"
+   },
+   {
+    "text": "{{DishEn}}",
+    "role": "caption",
+    "max_lines": 2
+   },
+   {
+    "row": [
+     {
+      "text": "辣度 {{Spicy}}",
+      "role": "body",
+      "width": "40%"
+     },
+     {
+      "text": "${{Price}}",
+      "role": "display",
+      "align": "right",
+      "color": "accent"
+     }
+    ],
+    "height": "fill"
+   }
+  ]
+ }
+}

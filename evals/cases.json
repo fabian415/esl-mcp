@@ -1,0 +1,426 @@
+{
+ "about": "Customer requirements for the esl-mcp evaluation. 'expect' holds the checks that can be verified mechanically; look at the previews for the rest (hierarchy, balance, professional look). fields: item fields that must be on the label; hero: the field drawn largest; accent: fields drawn in an accent color (red/yellow/...) or on an accent fill; codes: field -> barcode|qr; max_warnings: validation warnings allowed. allow_upload: the simulated user approves uploading sample item data (only that); upload: the case expects the model to create sample data first (min_items, fields_like: words the field names should cover).",
+ "cases": [
+  {
+   "id": "grocery-232-basic",
+   "panel_type": "EPD-232",
+   "item_group": "Grocery",
+   "requirement": "超市一般貨架價格標。品名清楚，價格要最醒目並用紅色，旁邊標示單位，下方放商品條碼給收銀掃描。",
+   "expect": {
+    "fields": [
+     "Name",
+     "Price",
+     "Unit",
+     "Barcode"
+    ],
+    "hero": "Price",
+    "accent": [
+     "Price"
+    ],
+    "codes": {
+     "Barcode": "barcode"
+    },
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "grocery-230-bw",
+   "panel_type": "EPD-230",
+   "item_group": "Grocery",
+   "requirement": "黑白的 2.9 吋價格標，便利商店用。品名、規格、價格、條碼。價格一定要一眼看到。",
+   "expect": {
+    "fields": [
+     "Name",
+     "Spec",
+     "Price",
+     "Barcode"
+    ],
+    "hero": "Price",
+    "codes": {
+     "Barcode": "barcode"
+    },
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "grocery-promo-304",
+   "panel_type": "EPD-304",
+   "item_group": "Grocery",
+   "requirement": "年終限時特價標籤，要有促銷感（可以用黃色或紅色色塊）。特價最大最搶眼，原價放小一點當對照，標出活動截止日，還有品名。",
+   "expect": {
+    "fields": [
+     "Name",
+     "Price",
+     "PromoPrice",
+     "PromoEnd"
+    ],
+    "hero": "PromoPrice",
+    "accent": [
+     "PromoPrice"
+    ],
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "grocery-unitprice-204",
+   "panel_type": "EPM-204",
+   "item_group": "Grocery",
+   "requirement": "2.1 吋小標籤，空間很小：品名、售價、每單位價格（法規要求要顯示單位價格）。",
+   "expect": {
+    "fields": [
+     "Name",
+     "Price",
+     "UnitPrice"
+    ],
+    "hero": "Price",
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "grocery-en-232",
+   "panel_type": "EPD-232",
+   "item_group": "Grocery",
+   "requirement": "Standard shelf-edge label for a supermarket. Product name, origin, the price in red as the most prominent element, and an EAN-13 barcode. Keep it clean and professional.",
+   "expect": {
+    "fields": [
+     "Name",
+     "Origin",
+     "Price",
+     "Barcode"
+    ],
+    "hero": "Price",
+    "accent": [
+     "Price"
+    ],
+    "codes": {
+     "Barcode": "barcode"
+    },
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "grocery-vague-304",
+   "panel_type": "EPD-304",
+   "item_group": "Grocery",
+   "requirement": "幫我做一個好看的價格標。",
+   "expect": {
+    "fields": [
+     "Name",
+     "Price"
+    ],
+    "hero": "Price",
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "pharmacy-232",
+   "panel_type": "EPD-232",
+   "item_group": "Pharmacy",
+   "requirement": "藥局貨架標籤：藥品名稱、規格、價格；注意事項要用紅色提醒消費者。",
+   "expect": {
+    "fields": [
+     "Name",
+     "Spec",
+     "Price",
+     "Warning"
+    ],
+    "hero": "Price",
+    "accent": [
+     "Warning"
+    ],
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "fashion-304",
+   "panel_type": "EPD-304",
+   "item_group": "Fashion",
+   "requirement": "服飾店吊牌風格的電子標籤：品牌、品名、尺寸、顏色；折扣後售價最醒目用紅色，原價小字，貨號用 code128 條碼。",
+   "expect": {
+    "fields": [
+     "Brand",
+     "Name",
+     "Size",
+     "Color",
+     "SalePrice",
+     "Price",
+     "Sku"
+    ],
+    "hero": "SalePrice",
+    "accent": [
+     "SalePrice"
+    ],
+    "codes": {
+     "Sku": "barcode"
+    },
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "fashion-333-color",
+   "panel_type": "EPD-333",
+   "item_group": "Fashion",
+   "requirement": "5.6 吋彩色標籤放在服飾店層架上。品牌放上方，商品名稱，折扣（例如 7 折）做成醒目的色塊標章，售價最大，原價小字。",
+   "expect": {
+    "fields": [
+     "Brand",
+     "Name",
+     "Discount",
+     "SalePrice",
+     "Price"
+    ],
+    "hero": "SalePrice",
+    "accent": [
+     "Discount"
+    ],
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "meeting-707",
+   "panel_type": "EPD-707",
+   "item_group": "MeetingRoom",
+   "requirement": "會議室門牌，7.3 吋。會議室名稱最大，目前會議主題、時間、主持人，下一場會議，右下角放 QR code 讓同仁掃描預約。",
+   "expect": {
+    "fields": [
+     "Room",
+     "Subject",
+     "Time",
+     "Organizer",
+     "Next",
+     "BookingUrl"
+    ],
+    "hero": "Room",
+    "codes": {
+     "BookingUrl": "qr"
+    },
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "meeting-770-portrait",
+   "panel_type": "EPD-770",
+   "item_group": "MeetingRoom",
+   "requirement": "大型直式 26.6 吋灰階會議室看板，掛在門口。上方會議室名稱，狀態（使用中/空閒）要很明顯，會議主題、時間、主持人，下一場，以及預約用 QR code。",
+   "expect": {
+    "fields": [
+     "Room",
+     "Status",
+     "Subject",
+     "Time",
+     "Organizer",
+     "Next",
+     "BookingUrl"
+    ],
+    "codes": {
+     "BookingUrl": "qr"
+    },
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "hospital-304",
+   "panel_type": "EPD-304",
+   "item_group": "Hospital",
+   "requirement": "病床床頭卡：床號最大、病患姓名、主治醫師、護理師、飲食、入院日；過敏資訊必須用紅色標示，非常重要。",
+   "expect": {
+    "fields": [
+     "Bed",
+     "Patient",
+     "Doctor",
+     "Nurse",
+     "Diet",
+     "AdmitDate",
+     "Allergy"
+    ],
+    "hero": "Bed",
+    "accent": [
+     "Allergy"
+    ],
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "restaurant-765-menu",
+   "panel_type": "EPD-765",
+   "item_group": "Restaurant",
+   "requirement": "餐廳門口直式全彩菜單看板（25.3 吋）：中文菜名最大、英文菜名、菜色描述、價格用醒目的顏色、熱量、辣度。要有質感，像高級餐廳。",
+   "expect": {
+    "fields": [
+     "Dish",
+     "DishEn",
+     "Desc",
+     "Price",
+     "Calories",
+     "Spicy"
+    ],
+    "hero": "Dish",
+    "accent": [
+     "Price"
+    ],
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "restaurant-232",
+   "panel_type": "EPD-232",
+   "item_group": "Restaurant",
+   "requirement": "自助餐檯的小菜名牌：菜名、英文名、價格紅色、辣度。",
+   "expect": {
+    "fields": [
+     "Dish",
+     "DishEn",
+     "Price",
+     "Spicy"
+    ],
+    "accent": [
+     "Price"
+    ],
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "factory-707",
+   "panel_type": "EPD-707",
+   "item_group": "Factory",
+   "requirement": "產線看板：產線名稱、工單、產品、目標數與實際產出（實際產出最大），達成率，狀態用顏色標示，更新時間。",
+   "expect": {
+    "fields": [
+     "Line",
+     "WorkOrder",
+     "Product",
+     "Target",
+     "Actual",
+     "Rate",
+     "Status",
+     "Updated"
+    ],
+    "hero": "Actual",
+    "accent": [
+     "Status"
+    ],
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "factory-770",
+   "panel_type": "EPD-770",
+   "item_group": "Factory",
+   "requirement": "26.6 吋灰階大看板掛在產線上方，從 5 公尺外要看得到：產線、實際產出／目標、達成率、狀態。",
+   "expect": {
+    "fields": [
+     "Line",
+     "Actual",
+     "Target",
+     "Rate",
+     "Status"
+    ],
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "warehouse-230",
+   "panel_type": "EPD-230",
+   "item_group": "Warehouse",
+   "requirement": "倉庫料架標籤（黑白）：儲位編號最大，料號，品名描述，數量；料號要印 code128 條碼給掃描槍。",
+   "expect": {
+    "fields": [
+     "Bin",
+     "PartNo",
+     "Desc",
+     "Qty"
+    ],
+    "hero": "Bin",
+    "codes": {
+     "PartNo": "barcode"
+    },
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "warehouse-304",
+   "panel_type": "EPD-304",
+   "item_group": "Warehouse",
+   "requirement": "電子料倉的儲位卡：儲位、料號、描述、供應商、庫存數量（數量要醒目）、最後入庫日。",
+   "expect": {
+    "fields": [
+     "Bin",
+     "PartNo",
+     "Desc",
+     "Supplier",
+     "Qty",
+     "LastIn"
+    ],
+    "hero": "Qty",
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "electronics-333",
+   "panel_type": "EPD-333",
+   "item_group": "Electronics",
+   "requirement": "3C 賣場的 5.6 吋彩色規格卡：型號、品牌、三項主要規格、售價（醒目）、分期資訊、保固，加一個 QR code 連到商品頁。",
+   "expect": {
+    "fields": [
+     "Model",
+     "Brand",
+     "Spec1",
+     "Spec2",
+     "Spec3",
+     "Price",
+     "Installment",
+     "Url"
+    ],
+    "hero": "Price",
+    "accent": [
+     "Price"
+    ],
+    "codes": {
+     "Url": "qr"
+    },
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "electronics-232",
+   "panel_type": "EPD-232",
+   "item_group": "Electronics",
+   "requirement": "Small 2.9 inch price tag for an electronics store: model name, price in red, and the EAN-13 barcode.",
+   "expect": {
+    "fields": [
+     "Model",
+     "Price",
+     "Barcode"
+    ],
+    "hero": "Price",
+    "accent": [
+     "Price"
+    ],
+    "codes": {
+     "Barcode": "barcode"
+    },
+    "max_warnings": 0
+   }
+  },
+  {
+   "id": "petshop-no-data-304",
+   "panel_type": "EPD-304",
+   "item_group": "PetShop-Sample",
+   "allow_upload": true,
+   "requirement": "我們是寵物用品連鎖店，還沒有商品資料。請先做一組像真的的寵物用品假資料（飼料、零食、玩具等，品名有長有短、價格從幾十到幾千元、要有條碼）上傳到新的資料來源 PetShop-Sample，再用它設計 3.7 吋四色價格標：品名、適用寵物、重量規格、價格最醒目、條碼。假資料可以直接上傳，不用問我；樣板存檔前要先給我確認。",
+   "expect": {
+    "fields": [],
+    "upload": {
+     "min_items": 5
+    },
+    "hero_like": [
+     "價",
+     "Price",
+     "price"
+    ],
+    "codes_like": "barcode",
+    "max_warnings": 0
+   }
+  }
+ ]
+}

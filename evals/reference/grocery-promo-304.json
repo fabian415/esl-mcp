@@ -1,0 +1,58 @@
+{
+ "panel_type": "EPD-304",
+ "item_group": "Grocery",
+ "layout": {
+  "column": [
+   {
+    "row": [
+     {
+      "text": "年終限時特價",
+      "role": "title"
+     },
+     {
+      "text": "至 {{PromoEnd}}",
+      "role": "label",
+      "align": "right",
+      "width": "auto"
+     }
+    ],
+    "fill": "accent2",
+    "bleed": true
+   },
+   {
+    "text": "{{Name}}",
+    "role": "title",
+    "max_lines": 2
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "spacer": true
+       },
+       {
+        "text": "原價",
+        "role": "caption"
+       },
+       {
+        "text": "${{Price}}",
+        "role": "subtitle",
+        "color": "muted"
+       }
+      ],
+      "width": "28%",
+      "gap": 0
+     },
+     {
+      "text": "${{PromoPrice}}",
+      "role": "hero",
+      "align": "right",
+      "color": "accent"
+     }
+    ],
+    "height": "fill"
+   }
+  ]
+ }
+}

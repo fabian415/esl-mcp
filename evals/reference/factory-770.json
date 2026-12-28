@@ -1,0 +1,66 @@
+{
+ "panel_type": "EPD-770",
+ "item_group": "Factory",
+ "direction": "landscape",
+ "layout": {
+  "column": [
+   {
+    "row": [
+     {
+      "text": "{{Line}}",
+      "role": "display"
+     },
+     {
+      "text": "{{Status}}",
+      "role": "display",
+      "align": "right",
+      "width": "auto"
+     }
+    ],
+    "fill": "text",
+    "bleed": true
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "text": "實際產出",
+        "role": "title",
+        "color": "muted"
+       },
+       {
+        "text": "{{Actual}}",
+        "role": "hero",
+        "height": "2fr"
+       },
+       {
+        "text": "目標 {{Target}}",
+        "role": "display"
+       }
+      ],
+      "gap": 0
+     },
+     {
+      "column": [
+       {
+        "text": "達成率",
+        "role": "title",
+        "color": "muted",
+        "align": "right"
+       },
+       {
+        "text": "{{Rate}}",
+        "role": "hero",
+        "align": "right"
+       }
+      ],
+      "width": "40%",
+      "gap": 0
+     }
+    ],
+    "height": "fill"
+   }
+  ]
+ }
+}

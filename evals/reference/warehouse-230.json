@@ -1,0 +1,42 @@
+{
+ "panel_type": "EPD-230",
+ "item_group": "Warehouse",
+ "layout": {
+  "column": [
+   {
+    "row": [
+     {
+      "text": "{{Bin}}",
+      "role": "hero"
+     },
+     {
+      "column": [
+       {
+        "text": "QTY",
+        "role": "caption",
+        "align": "right"
+       },
+       {
+        "text": "{{Qty}}",
+        "role": "subtitle",
+        "align": "right"
+       }
+      ],
+      "width": "34%",
+      "gap": 0
+     }
+    ],
+    "height": "38%"
+   },
+   {
+    "text": "{{Desc}}",
+    "role": "caption"
+   },
+   {
+    "barcode": "{{PartNo}}",
+    "type": "code128",
+    "caption": true
+   }
+  ]
+ }
+}

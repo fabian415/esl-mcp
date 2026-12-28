@@ -1,0 +1,57 @@
+{
+ "panel_type": "EPD-333",
+ "item_group": "Fashion",
+ "layout": {
+  "column": [
+   {
+    "row": [
+     {
+      "text": "{{Brand}}",
+      "role": "title"
+     }
+    ],
+    "fill": "text",
+    "bleed": true
+   },
+   {
+    "text": "{{Name}}",
+    "role": "title",
+    "max_lines": 2
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "text": "{{Discount}}",
+        "role": "display",
+        "align": "center"
+       }
+      ],
+      "fill": "accent",
+      "width": "34%",
+      "justify": "center"
+     },
+     {
+      "column": [
+       {
+        "text": "${{SalePrice}}",
+        "role": "hero",
+        "align": "right",
+        "color": "accent"
+       },
+       {
+        "text": "原價 ${{Price}}",
+        "role": "body",
+        "align": "right",
+        "color": "muted"
+       }
+      ],
+      "gap": 0
+     }
+    ],
+    "height": "fill"
+   }
+  ]
+ }
+}

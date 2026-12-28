@@ -26,17 +26,24 @@ def _image(res, n=1) -> Image.Image:
     return Image.open(io.BytesIO(base64.b64decode(block.data)))
 
 
-async def test_all_tools_are_read_only(app):
+READ_TOOLS = {"list_panel_types", "list_fonts", "list_item_groups", "get_items", "list_templates",
+              "get_template", "validate_template", "render_preview", "get_design_guide", "compose_template", "load_image",
+              "search_google_fonts", "preview_google_fonts"}
+
+
+async def test_only_confirm_action_writes(app):
     tools = await app.list_tools()
     names = {t.name for t in tools}
-    assert names == {"list_panel_types", "list_fonts", "list_item_groups", "get_items", "list_templates",
-                     "get_template", "validate_template", "render_preview"}
-    assert all(t.annotations and t.annotations.readOnlyHint for t in tools)
+    assert names == READ_TOOLS | {"request_save_template", "request_upload_items", "request_upload_images",
+                                  "request_install_google_font",
+                     "confirm_action"}
+    writers = {t.name for t in tools if not (t.annotations and t.annotations.readOnlyHint)}
+    assert writers == {"confirm_action"}
 
 
 async def test_list_panel_types_filter(app):
     data = _json(await app.call_tool("list_panel_types", {"query": "RBW"}))
-    assert [p["type"] for p in data["panel_types"]] == ["EPD-232"]
+    assert [p["type"] for p in data["panel_types"]] == ["EPD-232", "EPD-304"]  # "RBWY" matches too
     p = data["panel_types"][0]
     assert p["allowed_colors"] == ["#ffffff", "#000000", "#ff0000"] and p["canvas_portrait"] == "128x296"
 

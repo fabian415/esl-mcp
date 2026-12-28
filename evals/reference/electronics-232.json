@@ -1,0 +1,36 @@
+{
+ "panel_type": "EPD-232",
+ "item_group": "Electronics",
+ "layout": {
+  "column": [
+   {
+    "text": "{{Model}}",
+    "role": "title",
+    "max_lines": 2
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "spacer": true
+       },
+       {
+        "barcode": "{{Barcode}}",
+        "type": "ean13"
+       }
+      ],
+      "width": "auto"
+     },
+     {
+      "text": "${{Price}}",
+      "role": "hero",
+      "align": "right",
+      "color": "accent"
+     }
+    ],
+    "height": "fill"
+   }
+  ]
+ }
+}

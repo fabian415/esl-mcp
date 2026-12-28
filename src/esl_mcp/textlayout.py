@@ -188,7 +188,8 @@ def layout(store: FontStore, text: str, box: tuple[int, int, int, int], size: in
             y += asc
             w = m.width(part)
             dx = width - w if align == "right" else (width - w) / 2 if align == "center" else 0
-            lines.append(LineBox(part, left + dx, y, w, split_runs(part, choice)))
+            # trailing spaces hang past the edge (as in LineBreakMeasurer) and draw nothing
+            lines.append(LineBox(part, left + dx, y, w, split_runs(part.rstrip(), choice)))
             step = asc + desc + 0.2 * size
             line_h = max(line_h, step)
             y += desc + 0.2 * size

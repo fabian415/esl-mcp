@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 def _bool(name: str, default: bool) -> bool:
@@ -16,6 +16,9 @@ def _bool(name: str, default: bool) -> bool:
 def _int(name: str, default: int) -> int:
     raw = os.environ.get(name)
     return int(raw) if raw else default
+
+
+WRITE_MODES = ("off", "create", "update")
 
 
 def default_cache_dir() -> str:
@@ -36,6 +39,18 @@ class Settings:
     timeout_sec: int = 30
     # Downloaded font files (for text measurement and local rendering)
     cache_dir: str = ""
+    # Saving templates (phase 3), always behind request_save_template -> user -> confirm_action:
+    #   off    - read-only server, no save tools
+    #   create - may create new templates (default); existing templates are never changed
+    #   update - may also overwrite existing templates
+    write_mode: str = "create"
+    confirm_ttl_sec: int = 600
+    # Delete tools (request_delete_template / request_delete_items -> confirm_action): ESL_DELETE=on
+    delete_enabled: bool = False
+    # load_image: folders it may read pictures from (empty: any path)
+    image_dirs: list[str] = field(default_factory=list)
+    # search_google_fonts / preview_google_fonts / request_install_google_font (reach fonts.google.com)
+    google_fonts: bool = True
 
     @staticmethod
     def from_env() -> "Settings":
@@ -49,6 +64,9 @@ class Settings:
         token = os.environ.get("ESL_TOKEN") or None
         if not token and not (username and password):
             raise RuntimeError("Set ESL_TOKEN, or both ESL_USERNAME and ESL_PASSWORD")
+        write_mode = (os.environ.get("ESL_WRITE") or "create").strip().lower()
+        if write_mode not in WRITE_MODES:
+            raise RuntimeError(f"ESL_WRITE must be one of {', '.join(WRITE_MODES)}, not {write_mode!r}")
         return Settings(
             base_url=base_url,
             username=username,
@@ -57,4 +75,9 @@ class Settings:
             verify_tls=_bool("ESL_VERIFY_TLS", True),
             timeout_sec=_int("ESL_TIMEOUT_SEC", 30),
             cache_dir=os.environ.get("ESL_CACHE_DIR") or default_cache_dir(),
+            write_mode=write_mode,
+            confirm_ttl_sec=_int("ESL_CONFIRM_TTL_SEC", 600),
+            delete_enabled=_bool("ESL_DELETE", False),
+            google_fonts=_bool("ESL_GOOGLE_FONTS", True),
+            image_dirs=[d for d in (os.environ.get("ESL_IMAGE_DIRS") or "").split(os.pathsep) if d.strip()],
         )

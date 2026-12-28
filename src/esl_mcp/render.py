@@ -70,6 +70,8 @@ def render(ctx: Context, data: dict, images: dict[int, Image.Image | None]) -> t
     bg = _hex(ctx.content.get("backgroundcolor")) or (255, 255, 255)
     img = Image.new("RGB", (cw, ch), bg)
     draw = ImageDraw.Draw(img)
+    # Java2D's default (the server sets no RenderingHints): text without anti-aliasing
+    draw.fontmode = "1"
     template_bg = ctx.content.get("backgroundcolor") or "#ffffff"
 
     for i, it in enumerate(ctx.content.get("items") or []):

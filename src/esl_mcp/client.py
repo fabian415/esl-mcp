@@ -1,7 +1,8 @@
 """Thin async client for the ESL server REST API (/esl/v1/...).
 
-Only read endpoints are wrapped (phase 1). Shapes were checked against a live server
-and the apidoc in ESL-EI-WebApp/static/RMM/apidoc.
+Read endpoints, plus creating / replacing a template (used only by confirm_action, after the
+user approved). Shapes were checked against a live server, the apidoc in
+ESL-EI-WebApp/static/RMM/apidoc and ESL-Server WebApp/.../rest/esl/TemplateMgmt.java.
 """
 
 from __future__ import annotations
@@ -69,6 +70,13 @@ class EslClient:
             except ValueError:
                 body = resp.text
             raise EslError(resp.status_code, f"{method} {path}", body)
+        if resp.is_redirect:
+            # The API never redirects: this is a firewall block page, a login portal or a proxy. Its empty
+            # body must not pass for "no data" or for a successful write.
+            target = resp.headers.get("location", "").split("?", 1)[0]
+            raise EslError(resp.status_code, f"{method} {path} was redirected to {target}, so the ESL server did not "
+                           "answer. A firewall, proxy or login page is probably in between: check the network / VPN "
+                           "and ESL_BASE_URL (http or https)")
         return resp
 
     async def _json(self, method: str, path: str, **kwargs: Any) -> Any:
@@ -141,6 +149,37 @@ class EslClient:
             data["content"] = json.loads(content)
         return data
 
+    async def create_template(self, name: str, panel_type: str, item_group: str, content: str) -> Any:
+        """POST /esl/v1/templates. The answer is only {result: true}, without the new tid.
+
+        The server inserts into the database first and then copies the template to its FTP storage;
+        when that copy fails the call returns an error although the template was saved."""
+        body = {"templates": [{"name": name, "paneltype": panel_type, "itemgroup": item_group, "content": content}]}
+        return await self._json("POST", "/esl/v1/templates", json=body)
+
+    async def update_template(self, tid: int, name: str, panel_type: str, item_group: str, content: str) -> Any:
+        """PUT /esl/v1/templates/{tid}: replaces name, panel type, item group and the whole content."""
+        body = {"name": name, "paneltype": panel_type, "itemgroup": item_group, "content": content}
+        return await self._json("PUT", f"/esl/v1/templates/{int(tid)}", json=body)
+
+    async def delete_template(self, tid: int) -> Any:
+        """DELETE /esl/v1/templates/{tid}: the database row, then the FTP file (an FTP failure answers an
+        error although the row is gone)."""
+        return await self._json("DELETE", f"/esl/v1/templates/{int(tid)}")
+
+    async def tags(self, limit: int = 5000, page_size: int = 500) -> list[dict]:
+        """GET /esl/v1/tags: labels with the template each one shows ({template: {tid, name}}, ...)."""
+        out: list[dict] = []
+        page = 1
+        while len(out) < limit:
+            data = await self._json("GET", "/esl/v1/tags", params={"pageSize": page_size, "no": page})
+            batch = (data or {}).get("tags") or []
+            out.extend(batch)
+            if len(batch) < page_size:
+                break
+            page += 1
+        return out[:limit]
+
     async def preview_first(self, name: str, item_group: str) -> bytes:
         """Server-rendered preview of a saved template with the first item of the group (JPEG bytes)."""
         return await self._bytes(f"/esl/v1/templates/preview/{_seg(name)}/{_seg(item_group)}")
@@ -176,6 +215,50 @@ class EslClient:
         if items:
             return items[0]
         return data if isinstance(data, dict) and "content" in data else None
+
+    async def replace_group_items(self, group: str, items: list[dict]) -> Any:
+        """POST /esl/v1/items/name/{group}: DELETES every item of the group, then adds `items`.
+
+        The delete and the add are separate transactions: when the add fails (e.g. an item code that
+        another group already uses; codes are unique server-wide) the group is left empty. Never use
+        POST /esl/v1/items, which deletes the items of every group."""
+        return await self._json("POST", f"/esl/v1/items/name/{_seg(group)}", json={"items": items})
+
+    async def delete_items(self, iids: list[int]) -> Any:
+        """DELETE /esl/v1/items {"items": [{"iid": ..}]}: one transaction, all or none."""
+        return await self._json("DELETE", "/esl/v1/items", json={"items": [{"iid": int(i)} for i in iids]})
+
+    async def upload_font(self, name: str, description: str, filename: str, data: bytes) -> Any:
+        """POST /esl/v1/fonts (multipart 'file', 'name', 'description'): registers a font by name.
+
+        The server answers 400 for a name in use or a file Java cannot load, and 503 / result false when
+        copying the file to its FTP storage failed (the font is registered all the same)."""
+        return await self._json("POST", "/esl/v1/fonts", data={"name": name, "description": description},
+                                files=[("file", (filename, data, "application/octet-stream"))],
+                                timeout=max(300, self._http.timeout.read or 30))
+
+    async def delete_font(self, fid: int) -> Any:
+        """DELETE /esl/v1/fonts/{fid} (FontMgmt.deleteFont): 400 for an embedded (built-in) font. It removes
+        the database row, then the FTP copy: 503 for an FTP failure although the font is gone. The file in
+        the server's local font folder stays."""
+        return await self._json("DELETE", f"/esl/v1/fonts/{int(fid)}")
+
+    async def upload_images(self, item_group: str, files: list[tuple[str, bytes, str]]) -> Any:
+        """POST /esl/v1/images/files/{group} (multipart 'files'): adds pictures, replacing same names.
+
+        Answers 200 {"result": false, "reason": "...cannot be uploaded: a, b"} when some files failed."""
+        parts = [("files", (name, data, mime)) for name, data, mime in files]
+        return await self._json("POST", f"/esl/v1/images/files/{_seg(item_group)}", files=parts,
+                                timeout=max(120, self._http.timeout.read or 30))
+
+    async def delete_images(self, item_group: str, files: list[str]) -> Any:
+        """DELETE /esl/v1/images/files: always answers result: true (names it lacks are ignored)."""
+        return await self._json("DELETE", "/esl/v1/images/files", json={"itemgroup": item_group, "files": files})
+
+    async def image_files(self, item_group: str) -> list[str]:
+        """GET /esl/v1/images/files/{group}: file names in the group's picture gallery."""
+        data = await self._json("GET", f"/esl/v1/images/files/{_seg(item_group)}")
+        return (data or {}).get("filenames") or []
 
     async def image(self, item_group: str, filename: str) -> bytes:
         """Gallery image used by eslImage items bound to a field."""

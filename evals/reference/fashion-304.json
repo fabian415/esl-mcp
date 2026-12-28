@@ -1,0 +1,73 @@
+{
+ "panel_type": "EPD-304",
+ "item_group": "Fashion",
+ "layout": {
+  "column": [
+   {
+    "row": [
+     {
+      "text": "{{Brand}}",
+      "role": "label"
+     },
+     {
+      "text": "{{Style}}",
+      "role": "caption",
+      "align": "right"
+     }
+    ]
+   },
+   {
+    "text": "{{Name}}",
+    "role": "title",
+    "max_lines": 2
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "text": "尺寸  {{Size}}",
+        "role": "body"
+       },
+       {
+        "text": "顏色  {{Color}}",
+        "role": "body"
+       },
+       {
+        "spacer": true
+       },
+       {
+        "barcode": "{{Sku}}",
+        "type": "code128"
+       }
+      ],
+      "gap": 2
+     },
+     {
+      "column": [
+       {
+        "spacer": true
+       },
+       {
+        "text": "原價 ${{Price}}",
+        "role": "caption",
+        "align": "right",
+        "color": "muted"
+       },
+       {
+        "text": "${{SalePrice}}",
+        "role": "hero",
+        "align": "right",
+        "color": "accent",
+        "height": "2fr"
+       }
+      ],
+      "width": "40%",
+      "gap": 0
+     }
+    ],
+    "height": "fill"
+   }
+  ]
+ }
+}

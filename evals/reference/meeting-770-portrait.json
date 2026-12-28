@@ -1,0 +1,76 @@
+{
+ "panel_type": "EPD-770",
+ "item_group": "MeetingRoom",
+ "layout": {
+  "column": [
+   {
+    "text": "{{Room}}",
+    "role": "display"
+   },
+   {
+    "row": [
+     {
+      "text": "{{Status}}",
+      "role": "display",
+      "align": "center"
+     }
+    ],
+    "fill": "text",
+    "bleed": true
+   },
+   {
+    "text": "{{Time}}",
+    "role": "title"
+   },
+   {
+    "text": "{{Subject}}",
+    "role": "display",
+    "max_lines": 3
+   },
+   {
+    "text": "主持人  {{Organizer}}",
+    "role": "subtitle"
+   },
+   {
+    "spacer": true
+   },
+   {
+    "line": true
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "text": "下一場",
+        "role": "label",
+        "color": "muted"
+       },
+       {
+        "text": "{{Next}}",
+        "role": "subtitle",
+        "max_lines": 2
+       }
+      ],
+      "gap": 4
+     },
+     {
+      "column": [
+       {
+        "qr": "{{BookingUrl}}"
+       },
+       {
+        "text": "掃描預約",
+        "role": "caption",
+        "align": "center"
+       }
+      ],
+      "width": "24%",
+      "gap": 4
+     }
+    ],
+    "height": "18%"
+   }
+  ]
+ }
+}

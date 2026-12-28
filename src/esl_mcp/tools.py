@@ -1,6 +1,6 @@
 """Phase 1 tools: read the server's building blocks, check a template, see it rendered.
 
-All tools are read-only. Nothing here creates, changes or deletes templates.
+All tools here are read-only; saving is in save_tools.py.
 """
 
 from __future__ import annotations
@@ -49,6 +49,19 @@ async def resolve_template(deps: Deps, template: str | int) -> dict:
         return await deps.client.template(int(match[0]["tid"]))
     except EslError as ex:
         raise ToolError(str(ex)) from ex
+
+
+async def server_preview(client, name: str, content: dict, item_code: str | None = None):
+    """The ESL server's own rendering of a saved template -> (RGB image upright, rotated?)."""
+    if item_code:
+        raw = await client.preview_item(name, item_code)
+    else:
+        raw = await client.preview_first(name, content.get("itemGroup") or "")
+    img = PILImage.open(io.BytesIO(raw)).convert("RGB")
+    rotated = content.get("direction") == "portrait" and img.width > img.height
+    if rotated:  # the server draws portrait templates rotated onto the landscape panel
+        img = img.transpose(PILImage.Transpose.ROTATE_270)
+    return img, rotated
 
 
 def _content_arg(deps: Deps, content: Any) -> dict:
@@ -101,8 +114,11 @@ def register(mcp: FastMCP, deps: Deps) -> None:
             "notes": [
                 "Write exactly 2 or 3 quoted names separated by ', '; any other form makes the server use "
                 "Noto Sans TC for everything.",
-                "fontweight 'bold' is drawn as regular (only regular font files are installed); use size, "
-                "a filled block or the accent color for emphasis.",
+                "fontweight 'bold' is drawn as regular: one font name is one face. Bold text needs a Bold "
+                "font such as 'Noto Sans TC Bold' in fontfamily; if none is listed, install one "
+                "(request_install_google_font, weight 700) or use size, a filled block or the accent color.",
+                "Each character is drawn with the font of its slot and no fallback: a character the font lacks "
+                "is an empty box (validate_template reports GLYPH_MISSING).",
             ],
         }
 
@@ -215,16 +231,9 @@ def register(mcp: FastMCP, deps: Deps) -> None:
             rec = await resolve_template(deps, template)
             c = rec["content"]
             try:
-                if item_code:
-                    raw = await client.preview_item(rec["name"], item_code)
-                else:
-                    raw = await client.preview_first(rec["name"], c.get("itemGroup") or "")
+                img, rotated = await server_preview(client, rec["name"], c, item_code)
             except EslError as ex:
                 raise ToolError(f"server preview failed: {ex}") from ex
-            img = PILImage.open(io.BytesIO(raw)).convert("RGB")
-            rotated = c.get("direction") == "portrait" and img.width > img.height
-            if rotated:  # the server draws portrait templates rotated onto the landscape panel
-                img = img.transpose(PILImage.Transpose.ROTATE_270)
             view, scale = for_viewing(img)
             results.append({"source": "server", "template": rec["name"], "item_code": item_code or "first item",
                             "size": f"{img.width}x{img.height}", "shown_at_scale": round(scale, 3),

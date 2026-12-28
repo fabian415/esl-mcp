@@ -1,0 +1,42 @@
+{
+ "panel_type": "EPD-232",
+ "item_group": "Pharmacy",
+ "layout": {
+  "column": [
+   {
+    "text": "{{Name}}",
+    "role": "title",
+    "max_lines": 2
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "text": "{{Spec}}",
+        "role": "caption"
+       },
+       {
+        "spacer": true
+       },
+       {
+        "text": "⚠ {{Warning}}",
+        "role": "caption",
+        "color": "accent",
+        "max_lines": 2
+       }
+      ],
+      "gap": 2
+     },
+     {
+      "text": "${{Price}}",
+      "role": "hero",
+      "align": "right",
+      "width": "38%"
+     }
+    ],
+    "height": "fill"
+   }
+  ]
+ }
+}

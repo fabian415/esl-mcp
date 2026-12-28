@@ -9,10 +9,12 @@ dependencies = [
     "pillow>=10",          # local draft rendering, font metrics
     "segno>=1.5",          # QR code matrix (size check + drawing)
     "python-barcode>=0.15",  # 1-D barcode patterns (drawing)
+    "fonttools>=4.47",     # font files: character coverage, static vs variable
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+eval = ["anthropic>=2.25"]  # evals/run.py model mode
 
 [project.scripts]
 esl-mcp = "esl_mcp.server:main"

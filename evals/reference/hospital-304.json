@@ -1,0 +1,57 @@
+{
+ "panel_type": "EPD-304",
+ "item_group": "Hospital",
+ "layout": {
+  "column": [
+   {
+    "row": [
+     {
+      "text": "{{Bed}}",
+      "role": "hero"
+     },
+     {
+      "column": [
+       {
+        "text": "{{Patient}}",
+        "role": "title",
+        "align": "right"
+       },
+       {
+        "text": "入院 {{AdmitDate}}",
+        "role": "caption",
+        "align": "right"
+       }
+      ],
+      "gap": 0
+     }
+    ],
+    "height": "36%"
+   },
+   {
+    "line": true
+   },
+   {
+    "text": "主治  {{Doctor}}",
+    "role": "body"
+   },
+   {
+    "text": "護理  {{Nurse}}",
+    "role": "body"
+   },
+   {
+    "text": "飲食  {{Diet}}",
+    "role": "body"
+   },
+   {
+    "row": [
+     {
+      "text": "過敏：{{Allergy}}",
+      "role": "subtitle"
+     }
+    ],
+    "fill": "accent",
+    "bleed": true
+   }
+  ]
+ }
+}

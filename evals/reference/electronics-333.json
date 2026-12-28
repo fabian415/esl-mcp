@@ -1,0 +1,66 @@
+{
+ "panel_type": "EPD-333",
+ "item_group": "Electronics",
+ "layout": {
+  "column": [
+   {
+    "row": [
+     {
+      "text": "{{Brand}}",
+      "role": "label"
+     },
+     {
+      "text": "{{Warranty}}",
+      "role": "caption",
+      "align": "right"
+     }
+    ]
+   },
+   {
+    "text": "{{Model}}",
+    "role": "title",
+    "max_lines": 2
+   },
+   {
+    "line": true
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "text": "• {{Spec1}}",
+        "role": "body"
+       },
+       {
+        "text": "• {{Spec2}}",
+        "role": "body"
+       },
+       {
+        "text": "• {{Spec3}}",
+        "role": "body"
+       }
+      ],
+      "gap": 4
+     },
+     {
+      "qr": "{{Url}}"
+     }
+    ],
+    "height": "fill"
+   },
+   {
+    "text": "NT$ {{Price}}",
+    "role": "hero",
+    "align": "right",
+    "color": "accent",
+    "height": "22%"
+   },
+   {
+    "text": "{{Installment}}",
+    "role": "caption",
+    "align": "right"
+   }
+  ]
+ }
+}

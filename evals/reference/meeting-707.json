@@ -1,0 +1,62 @@
+{
+ "panel_type": "EPD-707",
+ "item_group": "MeetingRoom",
+ "layout": {
+  "column": [
+   {
+    "row": [
+     {
+      "text": "{{Room}}",
+      "role": "hero"
+     },
+     {
+      "text": "{{Date}}",
+      "role": "label",
+      "align": "right",
+      "width": "auto"
+     }
+    ],
+    "fill": "text",
+    "bleed": true,
+    "height": "30%"
+   },
+   {
+    "text": "{{Time}}",
+    "role": "title"
+   },
+   {
+    "text": "{{Subject}}",
+    "role": "display",
+    "max_lines": 2
+   },
+   {
+    "text": "主持人  {{Organizer}}",
+    "role": "subtitle"
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "spacer": true
+       },
+       {
+        "line": true
+       },
+       {
+        "text": "下一場  {{Next}}",
+        "role": "body"
+       }
+      ],
+      "gap": 6
+     },
+     {
+      "qr": "{{BookingUrl}}",
+      "valign": "bottom"
+     }
+    ],
+    "height": "fill"
+   }
+  ]
+ }
+}

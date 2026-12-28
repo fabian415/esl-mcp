@@ -1,0 +1,82 @@
+{
+ "panel_type": "EPD-765",
+ "item_group": "Restaurant",
+ "theme": {
+  "font": "serif"
+ },
+ "layout": {
+  "column": [
+   {
+    "row": [
+     {
+      "text": "{{Tag}}",
+      "role": "label",
+      "align": "center"
+     }
+    ],
+    "fill": "accent",
+    "width": "auto"
+   },
+   {
+    "spacer": true
+   },
+   {
+    "text": "{{Dish}}",
+    "role": "hero",
+    "align": "center",
+    "max_lines": 2,
+    "height": "2fr"
+   },
+   {
+    "text": "{{DishEn}}",
+    "role": "title",
+    "align": "center",
+    "color": "muted",
+    "max_lines": 2
+   },
+   {
+    "line": {
+     "color": "accent",
+     "width": 4
+    }
+   },
+   {
+    "text": "{{Desc}}",
+    "role": "subtitle",
+    "align": "center",
+    "max_lines": 2
+   },
+   {
+    "spacer": true
+   },
+   {
+    "text": "NT$ {{Price}}",
+    "role": "display",
+    "align": "center",
+    "color": "accent"
+   },
+   {
+    "row": [
+     {
+      "text": "{{Calories}}",
+      "role": "body",
+      "align": "right",
+      "color": "muted"
+     },
+     {
+      "text": "·",
+      "role": "body",
+      "align": "center",
+      "color": "muted",
+      "width": "auto"
+     },
+     {
+      "text": "{{Spicy}}",
+      "role": "body",
+      "color": "muted"
+     }
+    ]
+   }
+  ]
+ }
+}

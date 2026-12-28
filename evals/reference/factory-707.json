@@ -1,0 +1,94 @@
+{
+ "panel_type": "EPD-707",
+ "item_group": "Factory",
+ "layout": {
+  "column": [
+   {
+    "row": [
+     {
+      "text": "{{Line}}",
+      "role": "title"
+     },
+     {
+      "text": "{{Station}}",
+      "role": "label",
+      "align": "right"
+     }
+    ],
+    "fill": "text",
+    "bleed": true
+   },
+   {
+    "column": [
+     {
+      "text": "{{Product}}",
+      "role": "subtitle"
+     },
+     {
+      "text": "工單 {{WorkOrder}}",
+      "role": "caption",
+      "color": "muted"
+     }
+    ],
+    "gap": 0
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "text": "實際產出",
+        "role": "label",
+        "color": "muted"
+       },
+       {
+        "text": "{{Actual}}",
+        "role": "hero"
+       }
+      ],
+      "gap": 0
+     },
+     {
+      "column": [
+       {
+        "text": "目標",
+        "role": "label",
+        "color": "muted",
+        "align": "right"
+       },
+       {
+        "text": "{{Target}}",
+        "role": "display",
+        "align": "right"
+       },
+       {
+        "text": "達成率 {{Rate}}",
+        "role": "title",
+        "align": "right"
+       }
+      ],
+      "width": "38%",
+      "gap": 0
+     }
+    ],
+    "height": "fill"
+   },
+   {
+    "row": [
+     {
+      "text": "狀態：{{Status}}",
+      "role": "title"
+     },
+     {
+      "text": "更新 {{Updated}}",
+      "role": "caption",
+      "align": "right",
+      "width": "auto"
+     }
+    ],
+    "fill": "accent",
+    "bleed": true
+   }
+  ]
+ }
+}

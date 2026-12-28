@@ -1,0 +1,65 @@
+{
+ "panel_type": "EPD-304",
+ "item_group": "Warehouse",
+ "layout": {
+  "column": [
+   {
+    "row": [
+     {
+      "text": "{{Bin}}",
+      "role": "title"
+     },
+     {
+      "text": "{{Supplier}}",
+      "role": "label",
+      "align": "right"
+     }
+    ],
+    "fill": "text",
+    "bleed": true
+   },
+   {
+    "text": "{{PartNo}}",
+    "role": "subtitle"
+   },
+   {
+    "text": "{{Desc}}",
+    "role": "body",
+    "max_lines": 2
+   },
+   {
+    "row": [
+     {
+      "column": [
+       {
+        "spacer": true
+       },
+       {
+        "text": "最後入庫 {{LastIn}}",
+        "role": "caption"
+       }
+      ]
+     },
+     {
+      "column": [
+       {
+        "text": "庫存",
+        "role": "label",
+        "align": "right"
+       },
+       {
+        "text": "{{Qty}}",
+        "role": "hero",
+        "align": "right",
+        "color": "accent"
+       }
+      ],
+      "width": "50%",
+      "gap": 0
+     }
+    ],
+    "height": "fill"
+   }
+  ]
+ }
+}

@@ -16,7 +16,7 @@ from typing import Any
 from . import panels
 from .codes import BARCODE_TYPES, barcode_width, qr_modules
 from .context import Context, sample_values
-from .fonts import parse_font_family
+from .fonts import font_for_char, parse_font_family
 from .schema import (ITEM_TYPES, SHAPES, STRING_KEYS, TEXT_TYPES, USER_DEFINED, box, bound_field,
                      numeric_equality_works, parse_show, px)
 from .textlayout import layout
@@ -283,6 +283,26 @@ async def validate(ctx: Context) -> dict:
     return r.result(ctx)
 
 
+def _glyphs(r: Report, ctx, choice, texts: list[tuple[str, str]], name: str, i: int) -> None:
+    """Characters the slot's font lacks: the server has no fallback and draws an empty box."""
+    missing: dict[str, dict[str, str]] = {}   # font -> char -> first item code
+    for code, text in texts:
+        for ch in set(text):
+            if ch.isspace() or ord(ch) < 0x20:
+                continue
+            font = font_for_char(choice, ch)
+            cmap = ctx.store.cmap(font)
+            if cmap is not None and ord(ch) not in cmap:
+                missing.setdefault(font, {}).setdefault(ch, code)
+    for font, chars in missing.items():
+        shown = "".join(sorted(chars)[:20])
+        where = next(iter(chars.values()))
+        r.add("warning", "GLYPH_MISSING", f"{name}: font '{font}' has no glyph for {shown!r}"
+              + (f" (e.g. item {where})" if where else "") + "; the server draws an empty box", i,
+              fix="use a font that has these characters for that slot of fontfamily (ASCII: 1st name, Chinese: 2nd, "
+                  "other: 3rd), or change the text")
+
+
 def _check_text(ctx, r, i, it, name, b, colors, bg, min_font, first, entry, drawn, tp) -> None:
     t = it.get("type")
     size = px(it.get("fontsize")) if "fontsize" in it else 16
@@ -303,8 +323,12 @@ def _check_text(ctx, r, i, it, name, b, colors, bg, min_font, first, entry, draw
         r.add("error", "FONT_UNKNOWN", f"{name}: font(s) {unknown} are not installed on the server", i,
               fix=f"use one of {sorted(ctx.font_names)}")
     if str(it.get("fontweight", "normal")).lower() == "bold":
-        r.add("info", "BOLD_NO_EFFECT", f"{name}: fontweight 'bold' is drawn as regular by the server (only "
-              "regular font files are installed); show emphasis with size, a filled block or the accent color", i)
+        bolds = sorted(n for n in ctx.font_names if n.endswith(" Bold"))
+        r.add("info", "BOLD_NO_EFFECT", f"{name}: fontweight 'bold' is drawn as regular by the server (a font name "
+              "is one face)", i,
+              fix=(f"use fontweight 'normal' with a Bold font in fontfamily ({', '.join(bolds[:4])})" if bolds else
+                   "install a Bold font (request_install_google_font, weight 700) or use size, a filled block or "
+                   "the accent color"))
     if t == "eslTime" and not tp.get("timeCarousel"):
         r.add("warning", "NOT_SUPPORTED", f"{name}: eslTime is not available on this panel", i)
 
@@ -326,6 +350,7 @@ def _check_text(ctx, r, i, it, name, b, colors, bg, min_font, first, entry, draw
     if not texts:
         return
 
+    _glyphs(r, ctx, choice, texts, name, i)
     bold = str(it.get("fontweight", "normal")).lower() == "bold"
     align = str(it.get("textalign", "left"))
     item_rect = _rect(b)
