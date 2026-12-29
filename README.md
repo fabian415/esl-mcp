@@ -26,6 +26,8 @@ AI Agent ──MCP──▶ esl-mcp ──REST /esl/v1──▶ ESL Server
 | `request_save_template` | **存檔第 1 步，不寫入任何東西**：檢查（同 `validate_template`，加上 server 與編輯器的存檔規則）、補上編輯器需要的欄位，回傳摘要、警告、預覽圖與一次性確認碼。覆蓋既有 template 時另列出變更內容與使用中的標籤數 | `GET /esl/v1/templates/simple`、`/esl/v1/tags`（覆蓋時） |
 | `load_image` | **從本機檔案載入圖片**（logo、商品照、整張背景圖），回傳短代號 `blob:…` 與尺寸、縮圖；可用 `max_width`／`max_height` 縮到實際框的大小。圖片資料不經過模型，存檔時才換回完整圖片 | 不呼叫 API（讀本機檔案） |
 | `request_upload_items` | **上傳商品資料第 1 步，不寫入任何東西**：檢查一組商品資料（例如設計用的假資料），修正條碼檢查碼，回傳摘要、警告與一次性確認碼（見下方） | `GET /esl/v1/items`、`/esl/v1/items/name/{group}`、`/esl/v1/images/files/{group}`、`/esl/v1/tags`、`/esl/v1/templates/simple` |
+| `load_attached_image` | **接收使用者在 ChatGPT 附加的圖片**（`openai/fileParams`），回傳 `blob:…`。只在 HTTP 模式提供 | 不呼叫 API（下載附圖，拒絕內網位址） |
+| `recreate_from_image` | **照圖片做成 template**：把指定區域的舊文字塗掉做成底圖，再把欄位、固定文字或 QR code 疊回同一位置，回傳 template JSON、檢查結果與預覽。只在 HTTP 模式提供 | 讀取面板、字型、商品資料 |
 | `request_upload_images` | **上傳圖片到 Gallery 第 1 步，不上傳任何東西**：給檔案或資料夾路徑，檢查格式與檔名，比對哪些商品資料用到這些圖、哪些圖還缺，回傳摘要與確認碼（見下方） | `GET /esl/v1/items/name/{group}`、`/esl/v1/images/files/{group}`；確認後 `POST /esl/v1/images/files/{group}` |
 | `search_google_fonts` | **搜尋 Google Fonts**（約 1,900 個開源字型家族）：依名稱、文字（`zh-Hant`、`ja`、`latin`…）、類別（sans／serif／display／handwriting／monospace）篩選；回傳類別、支援的文字、可用字重、熱門程度、是否已安裝 | 不呼叫 ESL 寫入 API（`GET /esl/v1/fonts` 比對已安裝）；連 `fonts.google.com` |
 | `preview_google_fonts` | **並排預覽 1–6 個候選字型**：用真實文字（例如商品名與價格）畫大字與標籤尺寸、不做反鋸齒（和電子紙一樣），並列出每個字型缺哪些字 | 連 `fonts.google.com`、`fonts.gstatic.com` |
@@ -299,6 +301,8 @@ python -m venv .venv
 | `ESL_TIMEOUT_SEC` | 預設 `30` |
 | `ESL_WRITE` | 存檔權限：`create`（預設，只能新增）、`update`（也能覆蓋既有 template）、`off`（完全唯讀，不提供存檔工具） |
 | `ESL_CONFIRM_TTL_SEC` | 確認碼有效秒數，預設 `600` |
+| `ESL_PUBLIC_URL` | 只用於 HTTP 模式：對外網址（只含協定和主機，不含路徑）。設定後，回傳圖片的工具會多附 `preview_url` 連結；不設定則關閉 |
+| `ESL_PREVIEW_TTL_SEC` | 預覽連結有效秒數，預設 `1800` |
 | `ESL_DELETE` | `on` 才提供刪除 template 與商品資料的工具，預設關閉 |
 | `ESL_GOOGLE_FONTS` | `off` 關閉 Google Fonts 工具（搜尋、預覽、安裝；會連 `fonts.google.com`），預設開啟 |
 | `ESL_IMAGE_DIRS` | `load_image` 可讀取的資料夾（多個用 `;` 分隔）；不設定則可讀任何路徑的圖片檔 |

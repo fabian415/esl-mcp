@@ -19,7 +19,11 @@ from .font_tools import register_fonts
 from .gallery_tools import register_gallery
 from .image_tools import register_images
 from .items_tools import register_items
+from .photo_tools import INSTRUCTIONS as PHOTO_NOTE
+from .photo_tools import register_photo
+from .preview import PreviewStore
 from .save_tools import register_save
+from .toollog import LoggedFastMCP
 from .tools import register
 
 INSTRUCTIONS = """Tools for designing ESL (electronic shelf label / e-paper) templates and saving them.
@@ -95,15 +99,19 @@ def instructions_for(write_mode: str, delete: bool = False) -> str:
     return text + (DELETE_NOTE if delete else "")
 
 
-def build_app(settings: Settings, host: str = "127.0.0.1", port: int = 8766) -> tuple[FastMCP, Deps]:
+def build_app(settings: Settings, host: str = "127.0.0.1", port: int = 8766,
+              attachments: bool = False) -> tuple[FastMCP, Deps]:
     client = EslClient(settings)
     deps = Deps(settings=settings, client=client, fonts=FontStore(client, settings.cache_dir),
                 confirm=ConfirmStore(settings.confirm_ttl_sec))
-    mcp = FastMCP("esl", instructions=instructions_for(settings.write_mode, settings.delete_enabled), host=host, port=port)
+    text = instructions_for(settings.write_mode, settings.delete_enabled) + (PHOTO_NOTE if attachments else "")
+    mcp = LoggedFastMCP("esl", instructions=text, host=host, port=port)
     register(mcp, deps)
     register_compose(mcp, deps)
     register_guides(mcp)
     register_images(mcp, deps)
+    if attachments:   # chat clients that hand over attached files (ChatGPT, over HTTP)
+        register_photo(mcp, deps)
     if settings.google_fonts:
         register_fonts(mcp, deps)
     if settings.write_mode != "off":
@@ -124,7 +132,12 @@ def main() -> None:
     # stdout carries the MCP protocol on stdio; all logs must go to stderr.
     logging.basicConfig(stream=sys.stderr, level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    mcp, _ = build_app(Settings.from_env(), args.host, args.port)
+    settings = Settings.from_env()
+    http = args.transport == "streamable-http"
+    mcp, _ = build_app(settings, args.host, args.port, attachments=http)
+    mcp.structured_images = http
+    if mcp.structured_images and settings.public_url:
+        mcp.enable_previews(PreviewStore(settings.public_url, settings.preview_ttl_sec))
     mcp.run(transport=args.transport)
 
 

@@ -59,17 +59,23 @@ def load(path_arg: str, roots: list[str], max_width: int | None = None,
     size = p.stat().st_size
     if size > MAX_FILE_BYTES:
         raise ToolError(f"{p.name} is {size / 1e6:.1f} MB; the limit is {MAX_FILE_BYTES // 2**20} MB")
-    raw = p.read_bytes()
+    uri, facts, img = prepare(p.read_bytes(), p.name, max_width, max_height)
+    return uri, {"file": str(p), **facts}, img
+
+
+def prepare(raw: bytes, name: str, max_width: int | None,
+            max_height: int | None) -> tuple[str, dict[str, Any], PILImage.Image]:
+    """Check, shrink and encode picture bytes -> (data URI, facts, decoded image)."""
     try:
         img = PILImage.open(io.BytesIO(raw))
         img.load()
     except (UnidentifiedImageError, OSError) as ex:
-        raise ToolError(f"{p.name} is not a readable image: {ex}") from ex
+        raise ToolError(f"{name} is not a readable image: {ex}") from ex
     fmt = (img.format or "").upper()
     if fmt not in FORMATS:
-        raise ToolError(f"{p.name}: format {fmt or 'unknown'} is not supported (use JPEG or PNG)")
+        raise ToolError(f"{name}: format {fmt or 'unknown'} is not supported (use JPEG or PNG)")
     if max(img.size) > MAX_SIDE:
-        raise ToolError(f"{p.name} is {img.width}x{img.height}; pass max_width/max_height to shrink it "
+        raise ToolError(f"{name} is {img.width}x{img.height}; pass max_width/max_height to shrink it "
                         f"(no side may exceed {MAX_SIDE} px)")
     w0, h0 = img.size
     resized = False
@@ -92,11 +98,19 @@ def load(path_arg: str, roots: list[str], max_width: int | None = None,
             mime = "image/png"
         data = buf.getvalue()
     uri = f"data:{mime};base64," + base64.b64encode(data).decode("ascii")
-    facts = {"file": str(p), "width": img.width, "height": img.height, "aspect": round(img.width / img.height, 4),
+    facts = {"width": img.width, "height": img.height, "aspect": round(img.width / img.height, 4),
              "format": mime.split("/")[1], "bytes": len(data)}
     if resized:
         facts["resized_from"] = f"{w0}x{h0}"
     return uri, facts, img
+
+
+def thumbnail(img: PILImage.Image) -> bytes:
+    thumb = img.convert("RGB")
+    thumb.thumbnail((THUMB, THUMB))
+    buf = io.BytesIO()
+    thumb.save(buf, "PNG")
+    return buf.getvalue()
 
 
 def register_images(mcp: FastMCP, deps: Deps) -> None:
@@ -126,8 +140,4 @@ def register_images(mcp: FastMCP, deps: Deps) -> None:
                          f"{img.width}x{img.height}, load it again with max_width/max_height set to its box")
         if notes:
             out["notes"] = notes
-        thumb = img.convert("RGB")
-        thumb.thumbnail((THUMB, THUMB))
-        buf = io.BytesIO()
-        thumb.save(buf, "PNG")
-        return [out, Image(data=buf.getvalue(), format="png")]
+        return [out, Image(data=thumbnail(img), format="png")]

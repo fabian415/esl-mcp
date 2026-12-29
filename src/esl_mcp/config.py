@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 
 
@@ -51,6 +52,10 @@ class Settings:
     image_dirs: list[str] = field(default_factory=list)
     # search_google_fonts / preview_google_fonts / request_install_google_font (reach fonts.google.com)
     google_fonts: bool = True
+    # Where the outside world reaches this server (HTTP only), e.g. https://mcp.example.com: turns on
+    # preview_url links, served at <public_url>/preview/. Never put the secret MCP path in it.
+    public_url: str = ""
+    preview_ttl_sec: int = 1800
 
     @staticmethod
     def from_env() -> "Settings":
@@ -67,6 +72,10 @@ class Settings:
         write_mode = (os.environ.get("ESL_WRITE") or "create").strip().lower()
         if write_mode not in WRITE_MODES:
             raise RuntimeError(f"ESL_WRITE must be one of {', '.join(WRITE_MODES)}, not {write_mode!r}")
+        public_url = (os.environ.get("ESL_PUBLIC_URL") or "").strip().rstrip("/")
+        if public_url and not re.fullmatch(r"https?://[^/\s?#@]+", public_url):
+            raise RuntimeError("ESL_PUBLIC_URL must be scheme and host only, e.g. https://mcp.example.com "
+                               "(no path: the secret MCP path would leak into preview links)")
         return Settings(
             base_url=base_url,
             username=username,
@@ -78,6 +87,8 @@ class Settings:
             write_mode=write_mode,
             confirm_ttl_sec=_int("ESL_CONFIRM_TTL_SEC", 600),
             delete_enabled=_bool("ESL_DELETE", False),
+            public_url=public_url,
+            preview_ttl_sec=_int("ESL_PREVIEW_TTL_SEC", 1800),
             google_fonts=_bool("ESL_GOOGLE_FONTS", True),
             image_dirs=[d for d in (os.environ.get("ESL_IMAGE_DIRS") or "").split(os.pathsep) if d.strip()],
         )
